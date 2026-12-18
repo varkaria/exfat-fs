@@ -38,6 +38,17 @@ impl<O, B: AsRef<BootSector>> ClusterChainReader<O, B> {
     pub(crate) fn stream_position(&self) -> u64 {
         self.offset
     }
+
+    #[cfg(test)]
+    pub(crate) fn from_parts(boot: B, chain: Vec<u32>, data_length: u64, disk: O) -> Self {
+        Self {
+            boot,
+            chain,
+            data_length,
+            offset: 0,
+            disk,
+        }
+    }
 }
 
 impl<O, B: AsRef<BootSector>> ClusterChainReader<O, B> {
@@ -98,8 +109,9 @@ impl<O, B: AsRef<BootSector>> ClusterChainReader<O, B> {
             disk,
         })
     }
-    pub fn current(&self) -> u32 {
-        self.chain[(self.offset / self.boot.as_ref().bytes_per_cluster() as u64) as usize]
+    pub fn current(&self) -> Option<u32> {
+        let index = self.offset / self.boot.as_ref().bytes_per_cluster() as u64;
+        self.chain.get(index as usize).copied()
     }
 }
 
